@@ -6,6 +6,7 @@ export interface MedicalRecord {
   type: ReportType;
   weight?: number;
   notes?: string;
+  generic_tests?: string;
   
   // RUR (Urine)
   rur_protein?: number;
@@ -41,6 +42,7 @@ export interface MedicalRecordFormData {
   type: ReportType;
   weight: string | number;
   notes: string;
+  generic_tests: string;
   
   rur_protein: string | number;
   rur_creatinine: string | number;

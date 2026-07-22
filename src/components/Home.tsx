@@ -24,12 +24,12 @@ export default function Home({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="space-y-12 pb-12">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-natural-sage/10 p-8 md:p-16 border border-natural-sage/20">
+      <section className="relative overflow-hidden rounded-3xl bg-natural-sage/10 p-6 sm:p-8 md:p-16 border border-natural-sage/20">
         <div className="relative z-10 max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-3 py-1 bg-natural-sage/20 text-natural-sage-dark rounded-full text-xs font-bold uppercase tracking-wider mb-6"
+            className="inline-flex items-center gap-2 px-3 py-1 bg-natural-sage/20 text-natural-sage-dark rounded-full text-xs font-bold uppercase tracking-wider mb-4 sm:mb-6"
           >
             <Sparkles className="w-3 h-3" />
             Your Health Companion
@@ -38,7 +38,7 @@ export default function Home({ onNavigate }: { onNavigate: () => void }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-5xl font-bold text-natural-title leading-tight mb-6"
+            className="text-2xl sm:text-4xl md:text-5xl font-bold text-natural-title leading-tight mb-4 sm:mb-6"
           >
             Nurture Your Well-being with <span className="text-natural-sage">Precision</span>
           </motion.h1>
@@ -46,7 +46,7 @@ export default function Home({ onNavigate }: { onNavigate: () => void }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-lg text-natural-muted mb-8"
+            className="text-sm sm:text-lg text-natural-muted mb-6 sm:mb-8 leading-relaxed"
           >
             Track your labs, monitor your progress, and stay resilient. A personalized journey to understanding your body.
           </motion.p>
@@ -54,31 +54,31 @@ export default function Home({ onNavigate }: { onNavigate: () => void }) {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={onNavigate}
-            className="px-8 py-4 bg-natural-sage hover:bg-natural-sage-dark text-white rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-natural-sage hover:bg-natural-sage-dark text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg text-sm sm:text-base"
           >
             Go to Report <ArrowRight className="w-5 h-5" />
           </motion.button>
         </div>
 
         {/* Decorative elements */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-natural-sage/10 rounded-full blur-3xl" />
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-natural-sage/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-0 mr-32 mb-8 hidden md:block">
            <Activity className="w-48 h-48 text-natural-sage/20" />
         </div>
       </section>
 
       {/* Quote Carousel */}
-      <section className="bg-white rounded-2xl p-8 border border-natural-border shadow-sm">
-        <div className="flex flex-col items-center text-center max-w-3xl mx-auto py-4">
-          <Quote className="w-10 h-10 text-natural-sage/30 mb-6" />
-          <div className="h-24">
+      <section className="bg-white rounded-2xl p-6 sm:p-8 border border-natural-border shadow-sm">
+        <div className="flex flex-col items-center text-center max-w-3xl mx-auto py-2 sm:py-4">
+          <Quote className="w-8 h-8 sm:w-10 sm:h-10 text-natural-sage/30 mb-4 sm:mb-6" />
+          <div className="min-h-[110px] sm:min-h-[100px] flex items-center justify-center px-2">
             <AnimatePresence mode="wait">
               <motion.p
                 key={currentQuote}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="text-xl md:text-2xl font-medium text-natural-title italic leading-relaxed"
+                className="text-base sm:text-xl md:text-2xl font-medium text-natural-title italic leading-relaxed"
               >
                 "{quotes[currentQuote]}"
               </motion.p>
@@ -89,8 +89,9 @@ export default function Home({ onNavigate }: { onNavigate: () => void }) {
               <button
                 key={i}
                 onClick={() => setCurrentQuote(i)}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  i === currentQuote ? 'bg-natural-sage w-6' : 'bg-natural-border hover:bg-natural-sage/50'
+                aria-label={`Go to quote ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${
+                  i === currentQuote ? 'bg-natural-sage w-6' : 'bg-natural-border w-2 hover:bg-natural-sage/50'
                 }`}
               />
             ))}
