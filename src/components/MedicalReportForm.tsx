@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Save, Calendar, Activity, Beaker, FileText, Pill } from 'lucide-react';
+import { X, Save, Calendar, Activity, Beaker, FileText, Pill, FlaskConical } from 'lucide-react';
 import { MedicalRecord, ReportType, MedicalRecordFormData } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -27,23 +27,25 @@ interface InputFieldProps {
   value: string | number;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   id: string;
+  inputMode?: 'decimal' | 'numeric' | 'text';
 }
 
-const InputField = React.memo(({ label, name, placeholder, step = "0.01", type = "number", required = false, value, onChange, id }: InputFieldProps) => (
+const InputField = React.memo(({ label, name, placeholder, step = "0.01", type = "number", required = false, value, onChange, id, inputMode = "decimal" }: InputFieldProps) => (
   <div>
-    <label htmlFor={id} className="block text-[10px] font-bold text-natural-label uppercase tracking-widest mb-1">
+    <label htmlFor={id} className="block text-[10px] sm:text-[11px] font-bold text-natural-label uppercase tracking-widest mb-1">
       {label} {required && <span className="text-rose-500">*</span>}
     </label>
     <input
       id={id}
       type={type}
       step={step}
+      inputMode={type === 'number' ? inputMode : undefined}
       name={name}
       placeholder={placeholder}
       value={value}
       onChange={onChange}
       required={required}
-      className="w-full px-3 py-1.5 bg-natural-bg border border-natural-border rounded-lg focus:ring-1 focus:ring-natural-sage focus:bg-white outline-none text-sm transition-all shadow-sm"
+      className="w-full px-3 py-2 bg-natural-bg border border-natural-border rounded-lg focus:ring-1 focus:ring-natural-sage focus:bg-white outline-none text-sm transition-all shadow-sm min-h-[40px]"
     />
   </div>
 ));
@@ -54,6 +56,7 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
     type: 'lab',
     weight: '',
     notes: '',
+    generic_tests: '',
     rur_protein: '',
     rur_creatinine: '',
     rur_pc_ratio: '',
@@ -70,6 +73,8 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
     bp_dia: '',
   });
 
+  const [quickTestName, setQuickTestName] = useState('');
+  const [quickTestValue, setQuickTestValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -79,6 +84,7 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
         type: initialData.type,
         weight: initialData.weight || '',
         notes: initialData.notes || '',
+        generic_tests: initialData.generic_tests || '',
         rur_protein: initialData.rur_protein ?? '',
         rur_creatinine: initialData.rur_creatinine ?? '',
         rur_pc_ratio: initialData.rur_pc_ratio ?? '',
@@ -100,6 +106,7 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
         type: 'lab',
         weight: '',
         notes: '',
+        generic_tests: '',
         rur_protein: '',
         rur_creatinine: '',
         rur_pc_ratio: '',
@@ -116,6 +123,8 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
         bp_dia: '',
       });
     }
+    setQuickTestName('');
+    setQuickTestValue('');
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
@@ -137,30 +146,42 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleAddQuickTest = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!quickTestName.trim()) return;
+    const entry = quickTestValue.trim() ? `${quickTestName.trim()}: ${quickTestValue.trim()}` : quickTestName.trim();
+    setFormData(prev => ({
+      ...prev,
+      generic_tests: prev.generic_tests ? `${prev.generic_tests} | ${entry}` : entry
+    }));
+    setQuickTestName('');
+    setQuickTestValue('');
+  };
+
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-[2px]">
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden border border-natural-border flex flex-col"
+          className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] sm:max-h-[90vh] overflow-hidden border border-natural-border flex flex-col"
         >
-          <div className="flex items-center justify-between p-6 border-b border-natural-border bg-natural-bg/30">
-            <h2 className="text-lg font-bold text-natural-title flex items-center gap-2">
-              <Beaker className="w-5 h-5 text-natural-sage" />
-              {initialData ? 'Update Lab Results' : 'Post-Transplant Clinical Entry'}
+          <div className="flex items-center justify-between p-4 sm:p-6 border-b border-natural-border bg-natural-bg/30">
+            <h2 className="text-base sm:text-lg font-bold text-natural-title flex items-center gap-2">
+              <Beaker className="w-5 h-5 text-natural-sage shrink-0" />
+              <span>{initialData ? 'Update Lab Results' : 'Post-Transplant Clinical Entry'}</span>
             </h2>
-            <button onClick={onClose} className="p-1.5 hover:bg-natural-bg rounded-lg transition-colors text-natural-label hover:text-natural-sage">
+            <button onClick={onClose} className="p-2 hover:bg-natural-bg rounded-lg transition-colors text-natural-label hover:text-natural-sage" aria-label="Close dialog">
               <X className="w-5 h-5" />
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto flex flex-col">
-            <div className="p-6 space-y-8 flex-1">
+            <div className="p-4 sm:p-6 space-y-6 sm:space-y-8 flex-1">
               {/* Header Group */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                <div className="sm:col-span-1">
                   <label htmlFor="appt-date" className="block text-[11px] font-bold text-natural-muted uppercase tracking-widest mb-1.5">
                     Appointment Date <span className="text-rose-500">*</span>
                   </label>
@@ -173,7 +194,7 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
                       required
                       value={formData.date}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2 bg-natural-bg border border-natural-border rounded-lg focus:ring-1 focus:ring-natural-sage focus:bg-white outline-none text-sm transition-all shadow-sm"
+                      className="w-full pl-10 pr-4 py-2 bg-natural-bg border border-natural-border rounded-lg focus:ring-1 focus:ring-natural-sage focus:bg-white outline-none text-sm transition-all shadow-sm min-h-[40px]"
                     />
                   </div>
                 </div>
@@ -198,13 +219,13 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
               </div>
 
               {/* Lab Sections */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                 {/* RUR */}
                 <div className="p-4 bg-natural-bg/50 rounded-xl border border-natural-border space-y-4">
                   <h3 className="text-[12px] font-bold text-natural-muted flex items-center gap-2 border-b border-natural-border pb-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-blue-400"></div> RUR (Urine Analysis)
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <InputField id="rur-prot" label="Protein" name="rur_protein" value={formData.rur_protein} onChange={handleChange} />
                     <InputField id="rur-cr" label="Creatinine" name="rur_creatinine" value={formData.rur_creatinine} onChange={handleChange} />
                     <InputField id="rur-pc" label="P/C Ratio" name="rur_pc_ratio" value={formData.rur_pc_ratio} onChange={handleChange} />
@@ -217,7 +238,7 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
                   <h3 className="text-[12px] font-bold text-natural-muted flex items-center gap-2 border-b border-natural-border pb-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-purple-400"></div> RCH (KFT / Urea)
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <InputField id="rch-urea" label="Urea" name="rch_urea" value={formData.rch_urea} onChange={handleChange} />
                     <InputField id="rch-cr" label="Creatinine" name="rch_creatinine" required value={formData.rch_creatinine} onChange={handleChange} />
                   </div>
@@ -228,13 +249,79 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
                   <h3 className="text-[12px] font-bold text-natural-muted flex items-center gap-2 border-b border-natural-border pb-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-rose-400"></div> RHM (Complete Blood Count)
                   </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
                     <InputField id="rhm-hb" label="HB" name="rhm_hb" value={formData.rhm_hb} onChange={handleChange} />
                     <InputField id="rhm-wbc" label="WBC" name="rhm_wbc" value={formData.rhm_wbc} onChange={handleChange} />
                     <InputField id="rhm-plt" label="Platelets" name="rhm_platelets" value={formData.rhm_platelets} onChange={handleChange} />
                     <InputField id="rhm-hct" label="Hematocrit" name="rhm_hematocrit" value={formData.rhm_hematocrit} onChange={handleChange} />
                     <InputField id="rhm-rbc" label="RBC Count" name="rhm_rbc" value={formData.rhm_rbc} onChange={handleChange} />
                   </div>
+                </div>
+              </div>
+
+              {/* Generic Test Section */}
+              <div className="p-4 bg-[#FDF9F2] rounded-xl border border-[#F5E6CC] space-y-3">
+                <div className="flex items-center justify-between border-b border-[#F5E6CC] pb-2">
+                  <h3 className="text-[12px] font-bold text-natural-brown-dark flex items-center gap-2">
+                    <FlaskConical className="w-4 h-4 text-natural-brown" />
+                    <span>Generic Test Details</span>
+                  </h3>
+                  <span className="text-[10px] text-natural-brown opacity-80 uppercase tracking-widest font-bold">Custom Tests & Labs</span>
+                </div>
+                
+                {/* Quick Add Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-white/70 p-2.5 rounded-lg border border-[#F5E6CC]">
+                  <div className="sm:col-span-5">
+                    <label htmlFor="quick-test-name" className="block text-[10px] font-bold text-natural-label uppercase tracking-widest mb-1">
+                      Test Name
+                    </label>
+                    <input
+                      id="quick-test-name"
+                      type="text"
+                      placeholder="e.g. Vitamin D, LFT, TSH"
+                      value={quickTestName}
+                      onChange={(e) => setQuickTestName(e.target.value)}
+                      className="w-full px-3 py-1.5 bg-white border border-natural-border rounded-lg text-xs outline-none focus:ring-1 focus:ring-natural-sage"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <label htmlFor="quick-test-value" className="block text-[10px] font-bold text-natural-label uppercase tracking-widest mb-1">
+                      Result / Value
+                    </label>
+                    <input
+                      id="quick-test-value"
+                      type="text"
+                      placeholder="e.g. 35 ng/mL or ALT 24, AST 20"
+                      value={quickTestValue}
+                      onChange={(e) => setQuickTestValue(e.target.value)}
+                      className="w-full px-3 py-1.5 bg-white border border-natural-border rounded-lg text-xs outline-none focus:ring-1 focus:ring-natural-sage"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <button
+                      type="button"
+                      onClick={handleAddQuickTest}
+                      disabled={!quickTestName.trim()}
+                      className="w-full py-1.5 px-3 bg-natural-sage hover:bg-natural-sage-dark disabled:opacity-40 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm min-h-[34px]"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="generic-tests-notes" className="block text-[10px] font-bold text-natural-label uppercase tracking-widest mb-1">
+                    Generic Test Summary / Additional Tests
+                  </label>
+                  <textarea
+                    id="generic-tests-notes"
+                    name="generic_tests"
+                    rows={2}
+                    placeholder="Details of any custom test (e.g. Vitamin D: 35 ng/mL | HbA1c: 5.6%)..."
+                    value={formData.generic_tests}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 bg-white border border-natural-border rounded-lg focus:ring-1 focus:ring-natural-sage outline-none text-xs leading-relaxed transition-all shadow-sm"
+                  />
                 </div>
               </div>
 
@@ -254,19 +341,19 @@ export default function MedicalReportForm({ isOpen, onClose, onSave, initialData
             </div>
 
             {/* Sticky Footer inside the Form */}
-            <div className="p-6 border-t border-natural-border bg-natural-bg/30 flex gap-3">
+            <div className="p-4 sm:p-6 border-t border-natural-border bg-natural-bg/30 flex flex-col sm:flex-row gap-2 sm:gap-3">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={onClose}
-                className="flex-1 py-3 px-4 rounded-lg border border-natural-border font-bold text-natural-muted hover:bg-natural-bg transition-colors text-sm shadow-sm disabled:opacity-50"
+                className="w-full sm:flex-1 py-3 px-4 rounded-lg border border-natural-border font-bold text-natural-muted hover:bg-natural-bg transition-colors text-sm shadow-sm disabled:opacity-50 order-2 sm:order-1"
               >
                 Discard Changes
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-[2] py-3 px-4 rounded-lg bg-natural-sage font-bold text-white hover:bg-natural-sage-dark transition-all flex items-center justify-center gap-2 text-sm shadow-md active:scale-[0.98] disabled:opacity-50"
+                className="w-full sm:flex-[2] py-3 px-4 rounded-lg bg-natural-sage font-bold text-white hover:bg-natural-sage-dark transition-all flex items-center justify-center gap-2 text-sm shadow-md active:scale-[0.98] disabled:opacity-50 order-1 sm:order-2 min-h-[44px]"
               >
                 {isSubmitting ? (
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
